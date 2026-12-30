@@ -110,7 +110,32 @@ test('traffic: an interface without security groups is not filtered by them', ()
 });
 
 test('traffic: refuses what makes no sense', () => {
-  for (const q of [{ from: 'x', to: '1.1.1.1', port: 1 }, { from: '1.1.1.1', to: '1.1.1.1', port: 1 }, { from: '1.1.1.1', to: '::1', port: 1 }, { from: '1.1.1.1', to: '2.2.2.2', port: 0 }, { from: '1.1.1.0/24', to: '2.2.2.0/24', port: 1 }, { from: '10.0.0.0/8', to: '10.20.1.10', port: 1 }]) assert.throws(() => traffic(now, q));
+  for (const q of [{ from: 'x', to: '1.1.1.1', port: 1 }, { from: '1.1.1.1', to: '1.1.1.1', port: 1 }, { from: '1.1.1.1', to: '::1', port: 1 }, { from: '1.1.1.1', to: '2.2.2.2', port: 0 }, { from: '10.20.0.0/16', to: '10.20.0.0/16', port: 1 }]) assert.throws(() => traffic(now, q));
+});
+
+test('traffic: a range in AWS is checked address by address', () => {
+  const ips = now.flatMap((s) => s.resources.filter((r) => r.type === 'eni').flatMap((r) => r.ips)).filter((ip) => contains('10.20.0.0/16', ip));
+  assert.ok(ips.length > 1);
+  const sum = (r) => r.counts.allowed + r.counts.blocked + r.counts.unknown;
+  // From the offices, a range too.
+  const r = traffic(now, { from: '10.200.5.0/24', to: '10.20.0.0/16', port: 443 });
+  assert.equal(sum(r), ips.length);
+  assert.equal(r.paths.reduce((n, p) => n + p.same.count, 0), ips.length);
+  for (const p of r.paths) for (const ip of p.same.to) assert.equal(p.verdict, check('10.200.5.0/24', ip, 443).verdict, ip);
+  // As the source, and without an address to itself.
+  const s = traffic(now, { from: '10.20.0.0/16', to: '10.20.2.20', port: 5432 });
+  assert.equal(sum(s), ips.length - 1);
+  for (const p of s.paths) for (const ip of p.same.from) assert.equal(p.verdict, check(ip, '10.20.2.20', 5432).verdict, ip);
+  // The same twice over is shown once.
+  const list = copy(now);
+  const eni = list[0].resources.find((x) => x.type === 'eni' && x.ips.includes('10.20.2.20'));
+  list[0].resources.push({ ...eni, id: 'eni-twin', ips: ['10.20.2.21'], publicIps: [], pairs: {} });
+  const t = traffic(list, { from: '10.20.1.10', to: '10.20.2.20/31', port: 5432 });
+  assert.deepEqual([t.total, t.paths[0].same.to], [1, ['10.20.2.20', '10.20.2.21']]);
+  // Too many are refused, not cut short.
+  eni.ips = Array.from({ length: 1001 }, (_, i) => `10.20.${100 + (i >> 8)}.${i & 255}`);
+  assert.throws(() => traffic(list, { from: '10.200.5.10', to: '10.20.0.0/16', port: 443 }), /smaller range/);
+  assert.equal(traffic(now, { from: '1.1.1.0/24', to: '2.2.2.0/24', port: 1 }).total, 0);
 });
 
 const why = (p) => p.steps.filter((s) => s.verdict === 'blocked').map((s) => `${s.way} ${s.what}: ${s.detail}`);

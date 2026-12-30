@@ -1,0 +1,31 @@
+# HTTPS in front of the app, with certificates of Caddy's own CA (kept in the caddydata volume).
+{
+	admin off
+	skip_install_trust
+	# Browsers send no server name when the address is an IP.
+	default_sni {$WEB_IP}
+	fallback_sni {$WEB_IP}
+	pki {
+		ca local {
+			name "Marduk"
+		}
+	}
+	servers {
+		protocols h1 h2
+		# http:// on the same port is sent to https://
+		listener_wrappers {
+			http_redirect
+			tls
+		}
+	}
+}
+
+https://{$WEB_IP}:5556, https://{$WEB_NAME}:5556 {
+	tls internal
+	reverse_proxy app:5556
+}
+
+# Any other name reaches the app too: only its certificate does not match.
+https://:5556 {
+	reverse_proxy app:5556
+}

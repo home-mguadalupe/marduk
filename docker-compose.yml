@@ -1,0 +1,37 @@
+# The name from before the app was called Marduk. It names the volumes: with another one, Docker starts
+# with empty volumes and the accounts, users and snapshots seem to be gone.
+name: ravelinaws
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    init: true
+    environment:
+      AUTO_SNAPSHOT_HOURS: ${AUTO_SNAPSHOT_HOURS:-}
+      KEEP_SNAPSHOTS: ${KEEP_SNAPSHOTS:-}
+      ACCOUNTS_AT_ONCE: ${ACCOUNTS_AT_ONCE:-}
+      MARDUK_MASTER_KEY: ${MARDUK_MASTER_KEY:-${RAVELIN_MASTER_KEY:-}} # the second is its old name
+      # Only Caddy can reach the app, so its X-Forwarded-For is safe to trust.
+      TRUST_PROXY: "1"
+    # No `ports`: the app speaks plain HTTP and is only reached through Caddy.
+    volumes:
+      - data:/app/data # everything the app keeps; there is no database
+  # HTTPS in front of the app, see Caddyfile.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      WEB_IP: ${WEB_IP:-127.0.0.1}
+      WEB_NAME: ${WEB_NAME:-localhost}
+    ports:
+      - "${BIND:-0.0.0.0}:${PORT:-5556}:5556"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,Z
+      - caddydata:/data # the CA key: without it every computer has to trust a new CA
+      - caddyconfig:/config
+volumes:
+  data:
+  caddydata:
+  caddyconfig:

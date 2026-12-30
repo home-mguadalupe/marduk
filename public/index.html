@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marduk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23232f3e'/%3E%3Cpath fill='%23ff9900' fill-rule='evenodd' d='M12 2.5 17 13.5H7zM11.3 7v6.5h1.4V7zM10.7 13.5h2.6v2h-2.6zM9 15.5h6v2.2h3v3H6v-3h3z'/%3E%3C/svg%3E">
+<script>
+  // Set the theme before first paint (no light flash in dark mode): the saved choice, else the OS setting.
+  {
+    let t;
+    try { t = localStorage.getItem('theme'); } catch {}
+    document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    // The docked menu, as it was left.
+    try { document.documentElement.dataset.menu = localStorage.getItem('menu') || ''; } catch {}
+  }
+</script>
+<link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/app.css">
+<script src="/assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="topbar">
+  <button type="button" class="menu-btn" id="menuBtn" aria-label="Menu" title="Menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div class="brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 .5 18 14H6zM11.3 6.5V14h1.4V6.5zM10.5 14h3v2.5h-3zM8 16.5h8V19h3v3.5H5V19h3z"/></svg>
+    <span class="brand-name">Marduk</span>
+  </div>
+  <span class="crumb" id="viewTitle" aria-hidden="true"></span>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle dark theme">
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+  </button>
+</header>
+<!-- The menu. Docked in the rail on a wide window; on a narrow one placeMenu() moves its contents
+     to the dialog, a native modal, so focus is trapped, the page is inert and Esc closes it. -->
+<aside class="rail sidemenu" id="rail" aria-label="Menu">
+  <div class="sidemenu-head">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 .5 18 14H6zM11.3 6.5V14h1.4V6.5zM10.5 14h3v2.5h-3zM8 16.5h8V19h3v3.5H5V19h3z"/></svg>
+      Marduk
+    </div>
+    <button type="button" class="icon-btn" id="menuClose" aria-label="Close menu" title="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+    <nav id="nav" aria-label="Main">
+    <a href="#overview" data-view="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4zM13 5h7v3h-7zM13 11h7v8h-7zM4 14h7v5H4z"/></svg>Overview</a>
+    <h3>Look up</h3>
+    <a href="#inventory" data-view="inventory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Inventory</a>
+    <a href="#iplookup" data-view="iplookup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l4 4"/></svg>IP lookup</a>
+    <a href="#traffic" data-view="traffic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h5M16 12h5M18.5 9.5 21 12l-2.5 2.5M8 6h8v12H8z"/></svg>Traffic check</a>
+    <h3>Assess</h3>
+    <a href="#security" data-view="security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6z"/></svg>Security</a>
+    <a href="#changes" data-view="changes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M4 12h7M4 17h7M15 14l5 5M20 14l-5 5"/></svg>Changes</a>
+    <h3>Administration</h3>
+    <a href="#accounts" data-view="accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 9.7h16M4 14.3h16M12 5v4.7M8 9.7v4.6M16 9.7v4.6M12 14.3V19"/></svg>AWS accounts</a>
+    <a href="#users" data-view="users" class="admin-only"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 0 1 0 6M18 14.5c2 .8 3 2.8 3 5.5"/></svg>Users</a>
+  </nav>
+  <div class="sidemenu-foot">
+    <div class="who"><strong id="meName"></strong><span id="meRole"></span></div>
+    <button type="button" class="small" id="accountBtn" aria-haspopup="dialog">Change password</button>
+    <button type="button" class="small" id="logoutBtn">Log out</button>
+  </div>
+</aside>
+<dialog class="sidemenu" id="sidemenu" aria-label="Menu" closedby="any"></dialog>
+<main id="main" tabindex="-1"></main>
+<dialog class="confirm" id="dialog" aria-labelledby="dlgTitle"></dialog>
+<div class="sr-only" id="live" role="status"></div>
+</body>
+</html>

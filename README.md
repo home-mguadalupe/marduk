@@ -81,7 +81,7 @@ Install that file as a trusted root on each computer. It is not secret; the CA's
 ## Where the data is
 
 There is no database. Accounts, users, the encrypted AWS sign-in, its key and the snapshots are files in `data/`; with Docker,
-in the volume `ravelinaws_data` (from the old name of the app; `name:` in `docker-compose.yml` keeps it), which no other app uses. `docker compose down` keeps the volumes;
+in the volume `marduk_data` (named after `name:` in `docker-compose.yml`), which no other app uses. `docker compose down` keeps the volumes;
 `docker compose down -v` **deletes them**.
 
 ## Settings (environment)

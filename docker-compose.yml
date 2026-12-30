@@ -1,6 +1,6 @@
-# The name from before the app was called Marduk. It names the volumes: with another one, Docker starts
-# with empty volumes and the accounts, users and snapshots seem to be gone.
-name: ravelinaws
+# It names the volumes: with another one, Docker starts with empty volumes and the accounts, users and
+# snapshots seem to be gone.
+name: marduk
 services:
   app:
     build: .
